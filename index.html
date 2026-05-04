@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weather Widget</title>
+
+<style>
+  body {
+    margin: 0;
+    background: #0a0a0f;
+    font-family: 'Segoe UI', sans-serif;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+  }
+
+  .weather-box {
+    text-align: center;
+    padding: 30px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 0 30px rgba(0,200,255,0.1);
+    width: 280px;
+  }
+
+  #city {
+    font-size: 18px;
+    opacity: 0.8;
+  }
+
+  #temp {
+    font-size: 40px;
+    font-weight: bold;
+    margin: 10px 0;
+  }
+
+  #desc {
+    font-size: 14px;
+    opacity: 0.7;
+    text-transform: capitalize;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="weather-box">
+  <div id="city">Detecting location...</div>
+  <div id="temp">--°C</div>
+  <div id="desc">Loading...</div>
+</div>
+
+<script>
+  const API_KEY = "8f3bee741ed771bd9e6e70aba248fe23";
+
+  async function getWeather() {
+    try {
+      // 🌍 Get IP-based location (no permission needed)
+      const ipRes = await fetch("https://ipapi.co/json/");
+      const ipData = await ipRes.json();
+
+      const lat = ipData.latitude;
+      const lon = ipData.longitude;
+
+      const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&units=metric&appid=${API_KEY}`;
+      
+      const res = await fetch(url);
+      const data = await res.json();
+
+      updateUI(data);
+
+    } catch (err) {
+      console.log("IP failed, fallback to GPS");
+
+      // fallback (optional)
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+
+        const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&units=metric&appid=${API_KEY}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        updateUI(data);
+      });
+    }
+  }
+
+  function updateUI(data) {
+    document.getElementById("city").textContent = data.name;
+    document.getElementById("temp").textContent =
+      Math.round(data.main.temp) + "°C";
+    document.getElementById("desc").textContent =
+      data.weather[0].description;
+  }
+
+  getWeather();
+</script>
+
+</body>
+</html>
